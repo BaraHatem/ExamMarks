@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "Exam Marks",
+    "slug": "exam-marks",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "exammarks",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/images/icon.png",
+    "android": {
+      "package": "com.example.exammarks",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundColor": "#FFFFFF"
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "com.example.exammarks",
+      "buildNumber": "1"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Exam Marks to take photographs of your lecture notes.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFFFFF"
+        }
+      ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      }
+    }
+  }
+}

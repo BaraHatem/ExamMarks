@@ -14,8 +14,15 @@ import { useSQLiteContext } from "expo-sqlite";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS, getGrade } from "../constants/theme";
 
-const EXAM_TYPES = ["Quiz", "Midterm", "Final"];
-const HOURS = [1, 2, 3, 4];
+import {
+  EXAM_TYPES,
+  HOURS,
+  loadMarks,
+  addMark,
+  updateMark,
+  deleteMark,
+  validateMark,
+} from "../utils/marksStorage";
 
 export default function ManageMarks() {
   const db = useSQLiteContext();
@@ -31,12 +38,10 @@ export default function ManageMarks() {
   const [selectedId, setSelectedId] = useState(null);
 
   // READ: Load all marks
-  const loadMarks = useCallback(async () => {
+  const getData = useCallback(async () => {
     try {
-      const results = await db.getAllAsync(
-        "SELECT * FROM marks ORDER BY id DESC"
-      );
-      setMarks(results);
+      const savedMarks = await loadMarks(db);
+      setMarks(savedMarks);
     } catch (error) {
       console.log(error);
       Alert.alert("Error", "Could not load marks.");
@@ -45,8 +50,8 @@ export default function ManageMarks() {
 
   useFocusEffect(
     useCallback(() => {
-      loadMarks();
-    }, [loadMarks])
+      getData();
+    }, [getData])
   );
 
   // Clear the input fields
@@ -60,47 +65,45 @@ export default function ManageMarks() {
 
   // CREATE or UPDATE a mark
   async function saveMark() {
-    const number = Number(mark);
+    // Step 1: Collect entered information
+    const values = {
+      subject,
+      examType,
+      mark,
+      hours,
+    };
 
-    // Validation
-    if (subject.trim() === "") {
-      Alert.alert("Invalid Input", "Please enter the subject name.");
+    // Step 2: Validate before saving
+    const error = validateMark(values);
+
+    if (error) {
+      Alert.alert("Invalid Input", error);
       return;
     }
 
-    if (mark.trim() === "" || !Number.isInteger(number) || number < 0 || number > 100) {
-      Alert.alert("Invalid Input", "The mark must be a whole number from 0 to 100.");
-      return;
-    }
+    // Step 3: Create the mark object
+    const newMark = {
+      subject: subject.trim(),
+      examType,
+      mark: Number(mark),
+      hours,
+    };
 
     try {
+      // Step 4: Save to SQLite
       if (selectedId === null) {
         // CREATE
-        await db.runAsync(
-          "INSERT INTO marks (subject, examType, mark, hours) VALUES (?, ?, ?, ?)",
-          subject.trim(),
-          examType,
-          number,
-          hours
-        );
+        await addMark(db, newMark);
         Alert.alert("Success", "Mark added!");
       } else {
         // UPDATE
-        await db.runAsync(
-          `UPDATE marks
-           SET subject = ?, examType = ?, mark = ?, hours = ?
-           WHERE id = ?`,
-          subject.trim(),
-          examType,
-          number,
-          hours,
-          selectedId
-        );
+        await updateMark(db, selectedId, newMark);
         Alert.alert("Success", "Mark updated!");
       }
 
+      // Step 5: Clear the form and reload the list
       clearForm();
-      await loadMarks();
+      await getData();
     } catch (error) {
       console.log(error);
       Alert.alert("Error", "Could not save the mark.");
@@ -117,15 +120,15 @@ export default function ManageMarks() {
   }
 
   // DELETE a mark
-  async function deleteMark(id) {
+  async function removeMark(id) {
     try {
-      await db.runAsync("DELETE FROM marks WHERE id = ?", id);
+      await deleteMark(db, id);
 
       if (selectedId === id) {
         clearForm();
       }
 
-      await loadMarks();
+      await getData();
       Alert.alert("Success", "Mark deleted!");
     } catch (error) {
       console.log(error);
@@ -143,7 +146,7 @@ export default function ManageMarks() {
         {
           text: "Delete",
           style: "destructive",
-          onPress: () => deleteMark(item.id),
+          onPress: () => removeMark(item.id),
         },
       ]
     );

@@ -15,6 +15,7 @@ import { useSQLiteContext } from "expo-sqlite";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS, getGrade } from "../constants/theme";
+import { loadMarks } from "../utils/marksStorage";
 
 export default function Dashboard() {
   const db = useSQLiteContext();
@@ -31,10 +32,10 @@ export default function Dashboard() {
   const [photo, setPhoto] = useState(null);
 
   // READ marks for the statistics
-  const loadMarks = useCallback(async () => {
+  const getData = useCallback(async () => {
     try {
-      const results = await db.getAllAsync("SELECT * FROM marks");
-      setMarks(results);
+      const savedMarks = await loadMarks(db);
+      setMarks(savedMarks);
     } catch (error) {
       console.log(error);
       Alert.alert("Error", "Could not load statistics.");
@@ -45,13 +46,13 @@ export default function Dashboard() {
   // and turn the camera off when we leave the tab
   useFocusEffect(
     useCallback(() => {
-      loadMarks();
+      getData();
 
       return () => {
         setCameraOn(false);
         setCameraReady(false);
       };
-    }, [loadMarks])
+    }, [getData])
   );
 
   // Statistic 1: total number of exams

@@ -5,6 +5,7 @@ import { useFocusEffect } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS, getGrade } from "../constants/theme";
+import { loadMarks } from "../utils/marksStorage";
 
 export default function MyMarks() {
   const db = useSQLiteContext();
@@ -12,12 +13,10 @@ export default function MyMarks() {
   const [marks, setMarks] = useState([]);
 
   // READ: Load all marks from SQLite
-  const loadMarks = useCallback(async () => {
+  const getData = useCallback(async () => {
     try {
-      const results = await db.getAllAsync(
-        "SELECT * FROM marks ORDER BY id DESC"
-      );
-      setMarks(results);
+      const savedMarks = await loadMarks(db);
+      setMarks(savedMarks);
     } catch (error) {
       console.log(error);
       Alert.alert("Error", "Could not load marks.");
@@ -27,8 +26,8 @@ export default function MyMarks() {
   // Reload every time this tab becomes active
   useFocusEffect(
     useCallback(() => {
-      loadMarks();
-    }, [loadMarks])
+      getData();
+    }, [getData])
   );
 
   return (

@@ -6,19 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { signInAnonymously } from "firebase/auth";
 import { auth } from "../firebaseConfig";
 import { COLORS } from "../constants/theme";
-
-// Create the SQLite table (runs when the app opens)
-async function createDatabase(db) {
-  await db.execAsync(`
-    CREATE TABLE IF NOT EXISTS marks (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      subject TEXT NOT NULL,
-      examType TEXT NOT NULL,
-      mark INTEGER NOT NULL,
-      hours INTEGER NOT NULL
-    );
-  `);
-}
+import { createDatabase } from "../utils/marksStorage";
 
 // Tab icon with a colored background when selected
 function TabIcon({ name, focused }) {

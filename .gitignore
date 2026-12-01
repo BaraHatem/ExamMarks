@@ -42,5 +42,7 @@ example
 /ios
 /android
 
-# SECRET Firebase keys - never upload
+# SECRET Firebase keys - never upload (every .env file except the empty example)
 .env
+.env.*
+!.env.example

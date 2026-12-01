@@ -22,7 +22,8 @@ join, which are kept in the cloud (Firestore).
 | 4 Dashboard | `src/app/dashboard.jsx` | Total exams and average mark, plus the Notes Camera |
 
 Other files:
-- `src/app/_layout.jsx`: the tabs, the SQLite table and the anonymous Firebase sign-in
+- `src/utils/marksStorage.jsx`: all SQLite code (create table, load, add, update, delete) and `validateMark()`
+- `src/app/_layout.jsx`: the tabs, the SQLite provider and the anonymous Firebase sign-in
 - `src/firebaseConfig.js`: Firebase setup (reads its keys from `.env`)
 - `src/constants/theme.js`: app colors and the `getGrade()` helper
 
